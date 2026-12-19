@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Goals App — Goal List</title>
+<style>
+:root {
+  --bg: #ffffff;
+  --surface: #f7f7f7;
+  --surface-warm: #eeeeee;
+  --fg: #111111;
+  --fg-2: #3a3a3a;
+  --muted: #707070;
+  --meta: #111111;
+  --border: #d9d9d9;
+  --border-soft: #eeeeee;
+  --accent: #111111;
+  --accent-on: #ffffff;
+  --accent-hover: color-mix(in oklab, var(--accent), black 8%);
+  --accent-active: color-mix(in oklab, var(--accent), black 14%);
+  --success: #168a46;
+  --warn: #b7791f;
+  --danger: #c53030;
+  --font-display: Inter, system-ui, sans-serif;
+  --font-body: Inter, system-ui, sans-serif;
+  --font-mono: "SF Mono", ui-monospace, Menlo, monospace;
+  --text-xs: 12px;
+  --text-sm: 14px;
+  --text-base: 16px;
+  --text-lg: 18px;
+  --text-xl: 24px;
+  --text-2xl: 36px;
+  --text-3xl: 54px;
+  --text-4xl: 76px;
+  --leading-body: 1.52;
+  --leading-tight: 1.06;
+  --tracking-display: -0.025em;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+  --section-y-desktop: 96px;
+  --section-y-tablet: 68px;
+  --section-y-phone: 48px;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-pill: 9999px;
+  --elev-flat: none;
+  --elev-ring: 0 0 0 1px var(--border);
+  --elev-raised: 0 16px 40px rgba(0, 0, 0, 0.10);
+  --focus-ring: 0 0 0 3px rgba(17, 17, 17, 0.18);
+  --motion-fast: 150ms;
+  --motion-base: 240ms;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --container-max: 1180px;
+  --container-gutter-desktop: 36px;
+  --container-gutter-tablet: 24px;
+  --container-gutter-phone: 16px;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: var(--font-body);
+  font-size: var(--text-base);
+  line-height: var(--leading-body);
+  color: var(--fg);
+  background: var(--bg);
+  min-height: 100vh;
+}
+
+/* Header */
+.app-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-4) var(--space-8);
+  border-bottom: 1px solid var(--border-soft);
+}
+
+.app-header .brand {
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  font-weight: 700;
+  letter-spacing: var(--tracking-display);
+}
+
+.app-header .user-nav {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.user-indicator {
+  font-size: var(--text-sm);
+  color: var(--muted);
+}
+
+.btn-text {
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  color: var(--muted);
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: var(--space-2);
+  border-radius: var(--radius-sm);
+  transition: color var(--motion-fast) var(--ease-standard), background var(--motion-fast) var(--ease-standard);
+}
+
+.btn-text:hover {
+  color: var(--fg);
+  background: var(--surface);
+}
+
+.btn-text:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+/* Main content */
+.main {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: var(--space-8) var(--space-6);
+}
+
+.page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--space-6);
+}
+
+.page-header h1 {
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  font-weight: 700;
+  letter-spacing: var(--tracking-display);
+  line-height: var(--leading-tight);
+}
+
+.btn-add {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-4);
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--accent-on);
+  background: var(--accent);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  text-decoration: none;
+  transition: background var(--motion-fast) var(--ease-standard);
+  min-height: 44px;
+}
+
+.btn-add:hover {
+  background: var(--accent-hover);
+}
+
+.btn-add:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.btn-add svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* Goal list */
+.goal-list {
+  list-style: none;
+}
+
+.goal-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-4) var(--space-5);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  margin-bottom: var(--space-3);
+  transition: box-shadow var(--motion-fast) var(--ease-standard);
+}
+
+.goal-card:hover {
+  box-shadow: var(--elev-ring);
+}
+
+.goal-title {
+  font-size: var(--text-base);
+  font-weight: 500;
+  flex: 1;
+  margin-right: var(--space-4);
+}
+
+.goal-actions {
+  display: flex;
+  gap: var(--space-1);
+}
+
+.btn-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  font-family: var(--font-body);
+  color: var(--muted);
+  background: none;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: color var(--motion-fast) var(--ease-standard), background var(--motion-fast) var(--ease-standard), border-color var(--motion-fast) var(--ease-standard);
+  min-width: 44px;
+  min-height: 44px;
+}
+
+.btn-icon:hover {
+  color: var(--fg);
+  background: var(--surface);
+  border-color: var(--border);
+}
+
+.btn-icon:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.btn-icon svg {
+  width: 16px;
+  height: 16px;
+}
+
+.btn-icon[aria-label="Delete"] {
+  color: var(--muted);
+}
+
+.btn-icon[aria-label="Delete"]:hover {
+  color: var(--danger);
+  background: var(--surface);
+  border-color: var(--border);
+}
+
+/* Empty state */
+.empty-state {
+  text-align: center;
+  padding: var(--space-12) var(--space-8);
+  color: var(--muted);
+}
+
+.empty-state p {
+  font-size: var(--text-base);
+  margin-bottom: var(--space-4);
+}
+
+.empty-state a {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.empty-state a:hover {
+  color: var(--accent-hover);
+}
+
+.empty-state a:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+  border-radius: var(--radius-sm);
+}
+
+/* Loading skeleton */
+.skeleton {
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-md);
+  margin-bottom: var(--space-3);
+  overflow: hidden;
+}
+
+.skeleton-track {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-4) var(--space-5);
+}
+
+.skeleton-line {
+  height: 18px;
+  background: var(--surface-warm);
+  border-radius: var(--radius-sm);
+  animation: pulse var(--motion-base) var(--ease-standard) infinite alternate;
+}
+
+.skeleton-line.title {
+  width: 60%;
+}
+
+.skeleton-line.actions {
+  width: 72px;
+  height: 36px;
+}
+
+@keyframes pulse {
+  from { opacity: 0.5; }
+  to { opacity: 1; }
+}
+
+/* Sections for states */
+.state-section {
+  margin-top: var(--space-12);
+  padding-top: var(--space-8);
+  border-top: 1px solid var(--border-soft);
+}
+
+.state-section h2 {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: var(--space-6);
+}
+</style>
+</head>
+<body>
+<header class="app-header">
+  <div class="brand">Goals</div>
+  <nav class="user-nav">
+    <span class="user-indicator" aria-label="Signed in as alice">alice</span>
+    <a href="sign-in.html" class="btn-text" role="button">Logout</a>
+  </nav>
+</header>
+
+<main class="main" role="main">
+  <div class="page-header">
+    <h1>Your Goals</h1>
+    <a href="create-goal.html" class="btn-add">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><line x1="8" y1="3" x2="8" y2="13"/><line x1="3" y1="8" x2="13" y2="8"/></svg>
+      Add Goal
+    </a>
+  </div>
+
+  <!-- Default state — populated list -->
+  <ul class="goal-list" aria-label="Goals">
+    <li class="goal-card">
+      <span class="goal-title">Learn guitar</span>
+      <div class="goal-actions">
+        <a href="create-goal.html" class="btn-icon" aria-label="Edit Learn guitar">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M11.5 2.5l2 2M1 15l.5-2.5 7-7 2.5 2.5-7 7z"/></svg>
+        </a>
+        <button class="btn-icon" aria-label="Delete Learn guitar">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><line x1="4" y1="4" x2="12" y2="12"/><line x1="12" y1="4" x2="4" y2="12"/><path d="M6 3h4v-.5A1.5 1.5 0 0 0 8.5 1h-1A1.5 1.5 0 0 0 6 2.5V3z"/></svg>
+        </button>
+      </div>
+    </li>
+    <li class="goal-card">
+      <span class="goal-title">Read 20 books this year</span>
+      <div class="goal-actions">
+        <a href="create-goal.html" class="btn-icon" aria-label="Edit Read 20 books this year">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M11.5 2.5l2 2M1 15l.5-2.5 7-7 2.5 2.5-7 7z"/></svg>
+        </a>
+        <button class="btn-icon" aria-label="Delete Read 20 books this year">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><line x1="4" y1="4" x2="12" y2="12"/><line x1="12" y1="4" x2="4" y2="12"/><path d="M6 3h4v-.5A1.5 1.5 0 0 0 8.5 1h-1A1.5 1.5 0 0 0 6 2.5V3z"/></svg>
+        </button>
+      </div>
+    </li>
+    <li class="goal-card">
+      <span class="goal-title">Run a half marathon</span>
+      <div class="goal-actions">
+        <a href="create-goal.html" class="btn-icon" aria-label="Edit Run a half marathon">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M11.5 2.5l2 2M1 15l.5-2.5 7-7 2.5 2.5-7 7z"/></svg>
+        </a>
+        <button class="btn-icon" aria-label="Delete Run a half marathon">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><line x1="4" y1="4" x2="12" y2="12"/><line x1="12" y1="4" x2="4" y2="12"/><path d="M6 3h4v-.5A1.5 1.5 0 0 0 8.5 1h-1A1.5 1.5 0 0 0 6 2.5V3z"/></svg>
+        </button>
+      </div>
+    </li>
+  </ul>
+
+  <!-- Empty state -->
+  <div class="state-section">
+    <h2>Empty state</h2>
+    <div class="empty-state">
+      <p>No goals yet</p>
+      <a href="create-goal.html">Create your first goal</a>
+    </div>
+  </div>
+
+  <!-- Loading state -->
+  <div class="state-section">
+    <h2>Loading state</h2>
+    <div class="skeleton" aria-hidden="true">
+      <div class="skeleton-track">
+        <div class="skeleton-line title"></div>
+        <div class="skeleton-line actions"></div>
+      </div>
+    </div>
+    <div class="skeleton" aria-hidden="true">
+      <div class="skeleton-track">
+        <div class="skeleton-line title" style="width: 75%"></div>
+        <div class="skeleton-line actions"></div>
+      </div>
+    </div>
+    <div class="skeleton" aria-hidden="true">
+      <div class="skeleton-track">
+        <div class="skeleton-line title" style="width: 45%"></div>
+        <div class="skeleton-line actions"></div>
+      </div>
+    </div>
+  </div>
+</main>
+</body>
+</html>

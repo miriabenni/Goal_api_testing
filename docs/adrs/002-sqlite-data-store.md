@@ -1,7 +1,7 @@
 # ADR-002. SQLite File-Based Data Store
 
 ## Status
-Proposed
+Superseded by 011-local-storage-data-layer.md
 
 ## Context
 

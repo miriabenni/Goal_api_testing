@@ -1,7 +1,7 @@
 # 007. SQLite Persistence for User Goals
 
 ## Status
-Proposed
+Superseded by 011-local-storage-data-layer.md
 
 ## Context
 

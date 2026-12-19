@@ -1,7 +1,7 @@
 # 013. Static File Hosting — Deployment Strategy
 
 ## Status
-Proposed
+Accepted
 
 ## Context
 

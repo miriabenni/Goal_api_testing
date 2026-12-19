@@ -1,7 +1,7 @@
 # ADR-005. Open Access Security Posture
 
 ## Status
-Proposed
+Superseded by 012-local-pin-authentication.md
 
 ## Context
 

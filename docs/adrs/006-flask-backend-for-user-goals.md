@@ -1,7 +1,7 @@
 # 006. Flask JSON API Backend for User Goals
 
 ## Status
-Proposed
+Superseded by 013-static-file-hosting.md
 
 ## Context
 

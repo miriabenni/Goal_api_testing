@@ -1,7 +1,7 @@
 # 011. localStorage with Wrapper Layer — Data Layer
 
 ## Status
-Proposed
+Accepted
 
 ## Context
 

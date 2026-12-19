@@ -1,7 +1,7 @@
 # ADR-003. React Frontend Framework
 
 ## Status
-Proposed
+Superseded by 010-vanilla-frontend-framework.md
 
 ## Context
 

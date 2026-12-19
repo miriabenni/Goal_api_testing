@@ -1,7 +1,7 @@
 # 010. Vanilla HTML/CSS/JS — Frontend Framework
 
 ## Status
-Proposed
+Accepted
 
 ## Context
 

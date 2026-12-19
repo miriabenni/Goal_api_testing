@@ -1,7 +1,7 @@
 # 014. Confirmation Dialog for Goal Deletion
 
 ## Status
-Proposed
+Accepted
 
 ## Context
 

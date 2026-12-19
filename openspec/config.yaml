@@ -1,0 +1,53 @@
+schema: spec-driven
+
+context: |
+  Goals App: pure client-side web app for tracking personal goals.
+  Stack: vanilla HTML5, CSS3, JavaScript (ES2020+). No framework, no build toolchain, no server.
+  Output: exactly 3 static files (index.html, styles.css, app.js) directly deployable.
+  Data: browser localStorage for goals and auth credentials; sessionStorage for active session.
+  Auth: local PIN or username — PIN hashed via Web Crypto SHA-256, stored in auth:<userKey>.
+  Goals: title-only (1-256 chars), identified by UUID v4, isolated per user via key namespacing.
+  Design: clean monochrome (#111111 on white, Inter font), tokens in design-system/goals-app/tokens.css.
+  Navigation: client-side hash-based routing (SPA). Delete uses browser confirm().
+  Zero external dependencies. Zero HTTP requests during normal operation.
+
+rules:
+  proposal:
+    - Address all functional requirements (FR-001 through FR-009) and security requirements (SEC-001 through SEC-006)
+    - Specify exact files modified (index.html, styles.css, app.js) and any new files
+    - Include localStorage key names for any new data stored
+  specs:
+    - Use observable SHALL requirements with Given/When/Then scenarios
+    - Include edge cases: empty list, input validation limits, auth failures, localStorage errors
+    - Every spec must map to a named CAP-N capability from the decomposition
+  design:
+    - No server-side rendering, no API layer, no external dependencies
+    - All user content rendered via textContent, never innerHTML (XSS prevention)
+    - Design tokens imported in styles.css: @import url('design-system/goals-app/tokens.css')
+    - Hash-based navigation only; no page reloads between views
+  tasks:
+    - Keep tasks small enough to verify independently
+    - Include tests for localStorage helpers, auth logic, data isolation, and input validation
+    - Include E2E test tasks for all four user journeys and cross-user isolation
+
+# Per-artifact rules (optional)
+# Add custom rules for specific artifacts.
+# Example:
+#   rules:
+#     proposal:
+#       - Keep proposals under 500 words
+#       - Always include a "Non-goals" section
+#     tasks:
+#       - Break tasks into chunks of max 2 hours
+
+# Per-operation guidance (optional)
+# Add advisory guidance for how apply and archive work should be conducted.
+# This is separate from artifact rules above.
+# Example:
+#   operations:
+#     apply:
+#       guidance:
+#         - Keep test summaries concise
+#     archive:
+#       guidance:
+#         - Summarize the archive outcome before finishing

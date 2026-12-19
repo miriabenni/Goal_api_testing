@@ -1,7 +1,7 @@
 # 009. User Goals Runtime Topology and External Boundary
 
 ## Status
-Proposed
+Superseded by 012-local-pin-authentication.md, 013-static-file-hosting.md
 
 ## Context
 

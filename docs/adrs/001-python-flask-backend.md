@@ -1,7 +1,7 @@
 # ADR-001. Python Flask Backend Framework
 
 ## Status
-Proposed
+Superseded by 013-static-file-hosting.md
 
 ## Context
 

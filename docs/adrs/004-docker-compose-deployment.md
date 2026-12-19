@@ -1,7 +1,7 @@
 # ADR-004. Docker Compose Local Deployment Topology
 
 ## Status
-Proposed
+Superseded by 013-static-file-hosting.md
 
 ## Context
 

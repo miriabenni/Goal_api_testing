@@ -1,7 +1,7 @@
 # 008. React Web Frontend for User Goals
 
 ## Status
-Proposed
+Superseded by 010-vanilla-frontend-framework.md
 
 ## Context
 

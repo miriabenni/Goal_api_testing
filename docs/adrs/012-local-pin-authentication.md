@@ -1,7 +1,7 @@
 # 012. Local PIN or Username — Client-Side Authentication
 
 ## Status
-Proposed
+Accepted
 
 ## Context
 
