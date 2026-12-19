@@ -1,94 +1,54 @@
-# Deployment Plan — Goal App CRUD
+# Deployment Plan — Goals App (Manual)
 
-## Environment Ladder
+## Mode
 
-| Environment | Priority | Target | Production? |
-| --- | --- | --- | --- |
-| dev | lowest | Docker Compose (local) | No |
-| staging | medium | Docker Compose (local) | No |
-| production | highest | Docker Compose (local) | Yes |
+**manual** — the user deploys the static files to their chosen hosting. IRIS does not automate deployment.
 
-Each environment runs its own independent Docker Compose stack on its own machine. The stacks are identical in structure; they differ only in base URL and scale.
+## How This Is Deployed Today
 
-## Approval Policy
+This is a greenfield project. No prior deployment exists.
 
-**final-only** — only the production deployment is gated.
+## What This Change Asks of the Deployer
 
-- **dev:** deploys automatically after the build succeeds
-- **staging:** deploys automatically after dev passes its health check
-- **production:** requires human approval before deployment starts
+The build produces three static files:
 
-This is the `final-only` policy from the InCode baseline. The approver is the person who requested this work, as recorded at the Analysis gate.
+| File | Purpose |
+| --- | --- |
+| `index.html` | Application entry point — the page the user opens |
+| `styles.css` | Visual styling — linked from `index.html` |
+| `app.js` | Application logic — linked from `index.html` |
 
-## Rollout Strategy
+The deployer must:
 
-**recreate** — stop old containers, start new ones.
+1. **Copy all three files** to a single directory on the chosen hosting location. They must be served from the same path so the relative links (`styles.css`, `app.js`) resolve correctly.
 
-Docker Compose does not provide traffic-split or rolling-update capabilities. The deployment sequence is:
+2. **Choose a hosting location.** Any of these options work:
+   - **Local file system** — open `index.html` directly from disk (`file://` protocol). No server needed.
+   - **Personal web server** — copy files to the document root of an existing web server (e.g., Apache, nginx).
+   - **GitHub Pages** — push the files to a `gh-pages` branch; GitHub serves them on `https://<user>.github.io/<repo>`.
+   - **Netlify** — connect the repository or drag-and-drop the files; Netlify serves them with HTTPS.
+   - **Vercel** — connect the repository or drag-and-drop the files; Vercel serves them with HTTPS.
 
-1. Pull the new Docker images for both frontend and backend
-2. Stop the running containers: `docker compose stop`
-3. Remove the old containers: `docker compose rm -f`
-4. Start the new containers: `docker compose up -d`
-5. Wait for the health endpoint (`/health`) to respond `200`
-6. Mark the environment as deployed
+3. **Open the app in a browser** — navigate to the URL where the files are served (or open `index.html` locally).
 
-The downtime window is typically 5–15 seconds (time to pull images and start containers). No existing users are affected at this stage (greenfield, no prior deployment).
+4. **Complete the first-time setup** — the app prompts for a username or PIN on first load. This creates the user's localStorage data.
 
-**What this requires of the application:**
-- The Flask backend exposes a `/health` endpoint that responds `200 OK` when the server is running and the database is accessible.
-- The React frontend is static; nginx serves it immediately on container start.
-- The SQLite database is on a Docker volume — it persists across container recreate.
+No configuration, secrets, environment variables, migrations, or runtime setup is required. The application has no server component, no database, and no external dependencies.
 
-## Per-Environment Configuration
+## Data Persistence
 
-### dev
+All user data is stored in the browser's localStorage. It is tied to the browser profile and hosting origin:
 
-- **Entry point:** `http://localhost:8080` (or host-assigned hostname)
-- **Scale:** 1 instance (1 frontend + 1 backend container)
-- **Configuration:** development-mode Flask (debug enabled, auto-reload)
-- **Secrets:** none (no authentication)
+- **Same browser, same origin** — data persists across sessions
+- **New browser profile** — no data (each profile has its own localStorage)
+- **Different origin** — no data (localStorage is scoped by origin; `file://` and `http://localhost` are different origins)
 
-### staging
+The deployer should inform end users that:
+- Clearing browser data deletes all goals (no recovery)
+- Forgetting a PIN permanently locks access to goals stored under that PIN's hash
+- Data does not sync across devices or browsers
 
-- **Entry point:** `http://localhost:8080` (or host-assigned hostname)
-- **Scale:** 1 instance
-- **Configuration:** production-mode Flask (debug disabled)
-- **Secrets:** none
+## Precautions
 
-### production
-
-- **Entry point:** TBD — host-assigned hostname or custom domain (see Open Questions in TDD)
-- **Scale:** 1 instance
-- **Configuration:** production-mode Flask, TLS enabled (nginx-level certificate)
-- **Secrets:** none (no authentication). TLS certificate, if custom domain is used.
-
-## Access Handoff
-
-When the build is deployed, the following are handed to the user:
-
-- **Entry point:** the base URL of the deployed environment (e.g., `http://<host>:8080` for dev/staging, custom domain for production)
-- **Demo account:** none — the app has no authentication. The user opens the URL in a browser and starts using it immediately.
-- **Admin/dashboard surfaces:** none — the app is a simple CRUD interface with no admin panel.
-- **Health endpoint:** `GET /health` on the backend (accessible at `http://<host>:5000/health` from the host; the frontend container proxies it).
-- **User-facing guide:** the TDD at `docs/design/goal-app.md` serves as the deployment and usage reference. A separate runbook is not produced for this scope.
-
-## Member Deploy Order
-
-Not applicable — this is a single-repository project. The Docker Compose file deploys both frontend and backend together, with `depends_on` ensuring the backend starts before the frontend.
-
-## Preconditions
-
-Before the first deployment can run, the following must be in place:
-
-1. **Docker Engine** — installed and running on each target machine (dev, staging, production). Docker Compose v2 (`docker compose` CLI) is required.
-2. **Docker login** — if images are stored in a private registry, the host must be authenticated. For the initial deployment, images may be built locally.
-3. **Network access** — the host's firewall must allow incoming connections on port 80 (or the chosen port). If TLS is used, port 443 must also be open.
-4. **DNS (production only, if custom domain)** — a DNS record pointing the custom domain to the production machine's IP address.
-5. **TLS certificate (production only, if TLS)** — a valid certificate for the production hostname. Can be obtained via Let's Encrypt or a commercial CA.
-
-**This pipeline never handles credentials, certificates, or DNS itself.** These are the human's responsibility to provision before starting the run. IRIS deploys Docker containers; it does not create cloud accounts, register domains, or install certificates.
-
-## Deployment Records
-
-IRIS writes a deployment record for each environment at `docs/deploy/<run-id>-<env>.md` after the deployment completes. Each record captures: the environment name, the image tags deployed, the deployment time, the health check result, and the approver (for production).
+- The app works from `file://` but localStorage requires a valid origin. Some browsers restrict localStorage on `file://` — if the app does not work from disk, serve it from a local web server instead.
+- For shared-device use, ensure each user knows their own credentials. Data isolation relies on localStorage key namespacing within the same browser profile.
